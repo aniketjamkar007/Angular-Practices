@@ -22,8 +22,13 @@ export class App {
 
   loadTodos() {
     this.todosSub$ = this.todosService.getTodos()
-    .subscribe((todoList) => {
-      this.todosList.set(todoList);
+    .subscribe({
+      next: (todoList) => {
+        this.todosList.set(todoList);
+      },
+      error: (err) => {
+        console.log(err);
+      }
     });
   }
 
