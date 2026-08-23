@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient} from '@angular/common/http';
 import { Observable } from 'rxjs';
-export interface todo{
+export interface Todo{
     userId: number,
     id: number,
     title: string,
@@ -12,7 +12,7 @@ export interface todo{
 export class Todos {
     private http = inject(HttpClient);
 
-    getTodos():Observable<todo[]>{
-        return this.http.get<todo[]>('https://jsonplaceholder.typicode.com/todos');
+    getTodos():Observable<Todo[]>{
+        return this.http.get<Todo[]>('https://jsonplaceholder.typicode.com/todos');
     }
 }

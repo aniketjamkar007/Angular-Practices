@@ -1,6 +1,6 @@
 import { Component, signal, inject, ChangeDetectorRef } from '@angular/core';
 // import { RouterOutlet } from '@angular/router';
-import { todo, Todos } from '../app/services/todos'
+import { Todo, Todos } from '../app/services/todos'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 
@@ -12,9 +12,8 @@ import { Subscription } from 'rxjs';
 })
 export class App {
   private todosService = inject(Todos);
-  private cdr = inject(ChangeDetectorRef);
   protected readonly title = signal('Practise1');
-  todosList:Array<todo> = [];
+  todosList= signal<Todo[]>([]);
   private todosSub$!: Subscription;
 
   ngOnInit() {
@@ -24,8 +23,7 @@ export class App {
   loadTodos() {
     this.todosSub$ = this.todosService.getTodos()
     .subscribe((todoList) => {
-      this.todosList = todoList;
-      this.cdr.markForCheck();
+      this.todosList.set(todoList);
     });
   }
 

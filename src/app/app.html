@@ -1,5 +1,5 @@
 <ul>
-  @for(todo of todosList; track todo.id){
+  @for(todo of todosList(); track todo.id){
     <li>{{todo.title}}</li>
   }
 </ul>
