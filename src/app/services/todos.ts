@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { HttpClient} from '@angular/common/http';
 import { Observable } from 'rxjs';
 export interface Todo{
-    userId: number,
+    userId: number | string,
     id: number,
     title: string,
     completed: boolean
@@ -14,5 +14,13 @@ export class Todos {
 
     getTodos():Observable<Todo[]>{
         return this.http.get<Todo[]>('https://jsonplaceholder.typicode.com/todos');
+    }
+
+    updateTodos(todoContent:Todo):Observable<Todo>{
+        return this.http.post<Todo>('https://jsonplaceholder.typicode.com/todos',todoContent);
+    }
+
+    updateTodoStatus(todoContent:Todo):Observable<Todo>{
+        return this.http.patch<Todo>(`https://jsonplaceholder.typicode.com/todos/${todoContent.id}`,todoContent);
     }
 }

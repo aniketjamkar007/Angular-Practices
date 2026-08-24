@@ -1,5 +1,34 @@
-<ul>
-  @for(todo of todosList(); track todo.id){
-    <li>{{todo.title}}</li>
-  }
-</ul>
+<form [formGroup]="todosForm" (ngSubmit)="submitTodo()">
+  <label>Todo Title:</label>
+  <input placehoder="Todo Tile" formControlName="todoTitle"/>
+  <button type="submit" [disabled]="todosForm.invalid || isSubmitting()">Add Todo</button>
+</form>
+
+
+  <ul>
+    @for(todo of todosList(); track todo.id){
+      <li>
+       
+       @if(statusEdit() === todo.id){
+          <label>Todo Title:</label>
+          <input placehoder="Todo Tile" [(ngModel)]="todo.title"/>
+          <select #statusDropdown>
+            <option value="true" [selected]="todo.completed">Completed</option>
+            <option value="false" [selected]="!todo.completed">Pending</option>
+          </select>
+
+          <!-- Compare value to 'true' to pass a clean boolean -->
+          <button (click)="onUpdateStatus(todo.id, statusDropdown.value === 'true')">Save</button>
+          <button (click)="onResetChangeStatus(todo.id)">Cancel</button>
+       } @else {
+          <p><label>Title: </label>{{todo.title}}</p>
+          <p><label>Status: </label>{{todo.completed}}</p>
+          <button (click)="onChangeStatus(todo.id)">Edit</button>
+       }
+       
+      </li>
+
+      
+    }
+  </ul>
+

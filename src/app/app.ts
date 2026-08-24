@@ -1,12 +1,13 @@
 import { Component, signal, inject, ChangeDetectorRef } from '@angular/core';
 // import { RouterOutlet } from '@angular/router';
 import { Todo, Todos } from '../app/services/todos'
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+// import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
+import {FormsModule, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -15,6 +16,13 @@ export class App {
   protected readonly title = signal('Practise1');
   todosList= signal<Todo[]>([]);
   private todosSub$!: Subscription;
+  formSubmitted = signal(false);
+  isSubmitting = signal(false);
+  todosForm = new FormGroup({
+    todoTitle: new FormControl<string>('', [Validators.required])
+  });
+  statusEdit = signal<string | number | null>(null);
+  newStatus:string = '';
 
   ngOnInit() {
     this.loadTodos();
@@ -30,6 +38,70 @@ export class App {
         console.log(err);
       }
     });
+  }
+
+  submitTodo() {
+    if (this.todosForm.invalid) {
+      return;
+    }
+
+    this.isSubmitting.set(true);
+
+    const newTodo:Todo = {
+      id: this.todosList.length+1,
+      userId: Math.random() * 10,
+      title: this.todosForm.value?.todoTitle ?? '',
+      completed: false
+    }
+    this.todosService.updateTodos(newTodo)
+    .subscribe({
+      next: (newTodoItem:Todo) => {
+        this.formSubmitted.set(true);
+        this.todosList.update(currentTodos => [newTodoItem, ...currentTodos]);
+        this.todosForm.reset();
+        this.isSubmitting.set(false);
+      },
+      error: (err) => {
+        console.log(err);
+        this.isSubmitting.set(false);
+      }
+    });
+  }
+
+  onChangeStatus(id:number){
+    this.statusEdit.update(currId => currId === id ? null : id);
+    console.log(this.statusEdit())
+  }
+  onResetChangeStatus(id:number){
+    this.statusEdit.set(null);
+  }
+  onUpdateStatus(id:number, newStatus:boolean) {
+    let todoItem = this.todosList().find((item)=> item.id === id);
+
+    if(todoItem?.completed !== newStatus) 
+      {
+      const newTodo:Todo = {
+        id: todoItem?.id ?? 0,
+        userId: todoItem?.userId ?? '',
+        title: todoItem?.title ?? '',
+        completed: newStatus
+      }
+      this.todosService.updateTodoStatus(newTodo)
+      .subscribe({
+        next: (updatedTodoItem:Todo) => {
+          this.todosList.update(currentTodos => 
+            currentTodos.map(todo => 
+              todo.id === updatedTodoItem.id ? updatedTodoItem : todo
+            )
+          );
+          this.statusEdit.set(null);
+        },
+        error: (err) => {
+          console.log(err);
+          this.isSubmitting.set(false);
+        }
+      });
+    }
   }
 
   ngOnDestroy(){
