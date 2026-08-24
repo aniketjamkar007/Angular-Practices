@@ -11,14 +11,14 @@
        
        @if(statusEdit() === todo.id){
           <label>Todo Title:</label>
-          <input placehoder="Todo Tile" [(ngModel)]="todo.title"/>
+          <input placehoder="Todo Tile" [(ngModel)]="newTitle"/>
           <select #statusDropdown>
             <option value="true" [selected]="todo.completed">Completed</option>
             <option value="false" [selected]="!todo.completed">Pending</option>
           </select>
 
           <!-- Compare value to 'true' to pass a clean boolean -->
-          <button (click)="onUpdateStatus(todo.id, statusDropdown.value === 'true')">Save</button>
+          <button (click)="onUpdateStatus(todo.id, statusDropdown.value === 'true', newTitle())">Save</button>
           <button (click)="onResetChangeStatus(todo.id)">Cancel</button>
        } @else {
           <p><label>Title: </label>{{todo.title}}</p>

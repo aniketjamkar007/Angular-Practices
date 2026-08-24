@@ -23,6 +23,7 @@ export class App {
   });
   statusEdit = signal<string | number | null>(null);
   newStatus:string = '';
+  newTitle = signal('');
 
   ngOnInit() {
     this.loadTodos();
@@ -69,21 +70,22 @@ export class App {
   }
 
   onChangeStatus(id:number){
+    let todoItem = this.todosList().find((item)=> item.id === id);
+    this.newTitle.set(todoItem?.title ?? '');
     this.statusEdit.update(currId => currId === id ? null : id);
-    console.log(this.statusEdit())
   }
   onResetChangeStatus(id:number){
     this.statusEdit.set(null);
   }
-  onUpdateStatus(id:number, newStatus:boolean) {
+  onUpdateStatus(id:number, newStatus:boolean, title:string) {
     let todoItem = this.todosList().find((item)=> item.id === id);
 
-    if(todoItem?.completed !== newStatus) 
+    if(todoItem?.completed !== newStatus || title !== todoItem?.title) 
       {
       const newTodo:Todo = {
         id: todoItem?.id ?? 0,
         userId: todoItem?.userId ?? '',
-        title: todoItem?.title ?? '',
+        title: title,
         completed: newStatus
       }
       this.todosService.updateTodoStatus(newTodo)
