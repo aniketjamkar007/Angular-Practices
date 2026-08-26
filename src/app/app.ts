@@ -1,13 +1,14 @@
-import { Component, signal, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, signal, inject, ChangeDetectorRef, WritableSignal, computed } from '@angular/core';
 // import { RouterOutlet } from '@angular/router';
 import { Todo, Todos } from '../app/services/todos'
-// import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, finalize, Subject, Subscription } from 'rxjs';
 import {FormsModule, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import { TodoTable } from './todo-table/todo-table';
 
 @Component({
   selector: 'app-root',
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule, TodoTable],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -24,6 +25,33 @@ export class App {
   statusEdit = signal<string | number | null>(null);
   newStatus:string = '';
   newTitle = signal('');
+  deletingTodoId = signal<number | null>(null);
+  searchTodoList = signal<string>('');
+  searchSubject = new Subject<string>();
+
+  constructor() {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      takeUntilDestroyed()
+    ).subscribe((val) => this.searchTodoList.set(val));
+  }
+
+  onSearchChange(event: Event) {
+    let inputElement = event.target as HTMLInputElement;
+    this.searchSubject.next(inputElement.value);
+  }
+    
+  filteredTodoList = computed(() => {
+      const query = this.searchTodoList().toLowerCase().trim();
+      const allTodos = this.todosList();
+
+      if (!query) return allTodos; 
+      const filteredList =  allTodos.filter(todo => 
+        todo.title.toLowerCase().includes(query)
+      );
+      console.log(filteredList);
+      return filteredList;
+    });
 
   ngOnInit() {
     this.loadTodos();
@@ -54,7 +82,7 @@ export class App {
       title: this.todosForm.value?.todoTitle ?? '',
       completed: false
     }
-    this.todosService.updateTodos(newTodo)
+    this.todosService.addTodos(newTodo)
     .subscribe({
       next: (newTodoItem:Todo) => {
         this.formSubmitted.set(true);
@@ -88,7 +116,7 @@ export class App {
         title: title,
         completed: newStatus
       }
-      this.todosService.updateTodoStatus(newTodo)
+      this.todosService.updateTodo(newTodo)
       .subscribe({
         next: (updatedTodoItem:Todo) => {
           this.todosList.update(currentTodos => 
@@ -106,6 +134,23 @@ export class App {
     }
   }
 
+  onDeleteTodoItem(id:number) {
+    this.deletingTodoId.set(id);
+    this.todosService.deleteTodo(id)
+    .pipe(
+      finalize(() => this.deletingTodoId.set(null))
+    )
+    .subscribe({
+      next: () => {
+        this.todosList.update(currentTodos =>
+          currentTodos.filter(item => item.id !== id)
+        );
+      },
+      error: (err) => {
+        console.log(err);
+      }
+    });
+  }
   ngOnDestroy(){
     this.todosSub$.unsubscribe();
   }

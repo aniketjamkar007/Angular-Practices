@@ -16,11 +16,15 @@ export class Todos {
         return this.http.get<Todo[]>('https://jsonplaceholder.typicode.com/todos');
     }
 
-    updateTodos(todoContent:Todo):Observable<Todo>{
+    addTodos(todoContent:Todo):Observable<Todo>{
         return this.http.post<Todo>('https://jsonplaceholder.typicode.com/todos',todoContent);
     }
 
-    updateTodoStatus(todoContent:Todo):Observable<Todo>{
+    updateTodo(todoContent:Todo):Observable<Todo>{
         return this.http.patch<Todo>(`https://jsonplaceholder.typicode.com/todos/${todoContent.id}`,todoContent);
+    }
+
+    deleteTodo(todoId: number):Observable<any>{
+        return this.http.delete(`https://jsonplaceholder.typicode.com/todos/${todoId}`);
     }
 }

@@ -1,0 +1,28 @@
+<table>
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>User Id</th>
+      <th>Title</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for(todo of groupedItem(); track todo.id){
+      <tr>
+        <td>{{todo.id}}</td>
+        <td>{{todo.userId}}</td>
+        <td>{{todo.title}}</td>
+        <td>{{todo.completed}}</td>
+        <td>
+          <i class="material-icons" (click)="onChangeStatus(todo.id)">edit</i>
+          <i class="material-icons" (click)="onDeleteTodo(todo.id)">delete</i>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<button (click)="changePage('prev')" [disabled]="pageNumber()===1">Previous</button>
+{{this.pageNumber()}}
+<button (click)="changePage('next')" [disabled]="isLastPage()">Next</button>
