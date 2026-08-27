@@ -1,0 +1,5 @@
+<form [formGroup]="todosForm" (ngSubmit)="submitTodo()">
+  <label>Todo Title:</label>
+  <input placehoder="Todo Tile" formControlName="todoTitle"/>
+  <button type="submit" [disabled]="todosForm.invalid || isSubmitting()">Add Todo</button>
+</form>

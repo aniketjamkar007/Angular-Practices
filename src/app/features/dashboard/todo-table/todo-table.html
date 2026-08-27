@@ -1,0 +1,47 @@
+<table>
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>User Id</th>
+      <th>Title</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for(todo of groupedItem(); track todo.id){
+      <tr>
+        <td>{{todo.id}}</td>
+        <td>{{todo.userId}}</td>
+        <td>
+          @if(statusEdit() === todo.id) {
+            <input [value]="newTitle()" 
+            (input)="updateTodoTitle($event)" />
+          } @else {
+            <p>{{todo.title}}</p>
+          }
+        </td>
+        @if(statusEdit() === todo.id) {
+          <select (change)="updateTodoStatus($event)">
+            <option value="true" [selected]="newStatus()">Completed</option>
+            <option value="false" [selected]="!newStatus()">Pending</option>
+          </select>
+        } @else {
+          <td>{{todo.completed}}</td>
+        }
+        <td>
+          @if(statusEdit() === todo.id) {
+            <button class="material-icons" (click)="onUpdateTodos(todo.id, newStatus(), newTitle())">save</button>
+            <button class="material-icons" (click)="onResetChangeStatus(todo.id)">cancel</button>
+          } @else {
+            <button class="material-icons" (click)="onChangeStatus(todo.id)">edit</button>
+            <button class="material-icons" (click)="onDeleteTodo(todo.id)">delete</button>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<button (click)="changePage('prev')" [disabled]="pageNumber()===1">Previous</button>
+{{this.pageNumber()}}
+<button (click)="changePage('next')" [disabled]="isLastPage()">Next</button>

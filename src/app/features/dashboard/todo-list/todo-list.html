@@ -1,0 +1,21 @@
+<a [routerLink]="['/todo-list', 'add-todo']">Add Todo</a>
+
+<input (input)="onSearchChange($event)">
+
+@if(isLoading()===true){
+  <p>Todo list is loading...</p>
+} 
+@else if(errorMsg() !== '') {
+    <p>Error Appeared while fetching list : {{errorMsg()}}</p>
+    <button (click)="loadTodos()">Retry</button>
+} @else if(filteredTodoList().length === 0){
+  <p> No Todo item available </p>
+}
+@else {
+<app-todo-table 
+  [todoTableData]="filteredTodoList()"
+  (deleteTodo)="onDeleteTodoItem($event.todoId)"
+  (updateTodo)="onUpdateStatus($event.todoId, $event.todoStatus, $event.todoTitle)"></app-todo-table>
+}
+
+<router-outlet></router-outlet>
