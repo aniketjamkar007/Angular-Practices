@@ -16,7 +16,7 @@ export class TodoList {
   private destroyRef = inject(DestroyRef);
   private todosService = inject(Todos);
   protected readonly title = signal('Practise1');
-  todosList= signal<Todo[]>([]);
+  todosList = this.todosService.getCachedTodos();
   statusEdit = signal<string | number | null>(null);
   newStatus:string = '';
   newTitle = signal('');
@@ -56,6 +56,12 @@ export class TodoList {
   }
 
   loadTodos() {
+    // If cache already has data, use it. Otherwise fetch from API.
+    if (this.todosList().length > 0) {
+      this.isLoading.set(false);
+      return;
+    }
+
     this.isLoading.set(true);
     this.errorMsg.set('');
     this.todosService.getTodos()
@@ -66,7 +72,7 @@ export class TodoList {
     )
     .subscribe({
       next: (todoList) => {
-        this.todosList.set(todoList);
+        // Cache is updated via service's tap operator
       },
       error: (err) => {
         console.log(err);
@@ -97,11 +103,6 @@ export class TodoList {
       this.todosService.updateTodo(newTodo)
       .subscribe({
         next: (updatedTodoItem:Todo) => {
-          this.todosList.update(currentTodos => 
-            currentTodos.map(todo => 
-              todo.id === updatedTodoItem.id ? updatedTodoItem : todo
-            )
-          );
           this.statusEdit.set(null);
         },
         error: (err) => {
@@ -120,9 +121,7 @@ export class TodoList {
     )
     .subscribe({
       next: () => {
-        this.todosList.update(currentTodos =>
-          currentTodos.filter(item => item.id !== id)
-        );
+        // Cache is updated by service's tap operator
       },
       error: (err) => {
         console.log(err);
